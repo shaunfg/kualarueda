@@ -231,7 +231,7 @@ html:not(.js) .step, html:not(.js) .progress { display: none; }
 }
 .step { min-width: 92px; }
 .step span { white-space: pre; }
-.step[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+.step[aria-disabled="true"] { visibility: hidden; } /* no Back on the first page */
 .counter-btn { display: none; }
 .counter-btn { border: 0; background: none; padding: 12px; margin: -12px; cursor: pointer; }
 .menu { display: flex; gap: 2px; }
@@ -286,7 +286,6 @@ html:not(.js) .step, html:not(.js) .progress { display: none; }
     box-shadow: 0 4px 16px rgba(26, 23, 21, 0.18);
     pointer-events: auto;
   }
-  .js .step[aria-disabled="true"] { visibility: hidden; }
   .js .menu {
     display: none;
     position: fixed;

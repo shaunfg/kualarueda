@@ -9,6 +9,9 @@ const counter  = document.getElementById('counter');
 const progress = document.getElementById('progress');
 let current = 0;
 
+// The slide one step away. Going on from the last one loops back to the first.
+const neighbour = step => slides[current + step] || (step > 0 ? slides[0] : null);
+
 function toggleMenu(open) {
   menu.classList.toggle('open', open);
   countBtn.setAttribute('aria-expanded', open);
@@ -29,8 +32,10 @@ function setStep(link, slide) {
 function showSlide(moveFocus) {
   const target = location.hash && document.getElementById(location.hash.slice(1));
   const slide = (target && target.closest('.slide')) || slides[0];
-  const step = slides.indexOf(slide) - current;
-  current += step;
+  const index = slides.indexOf(slide);
+  const looped = index === 0 && current === slides.length - 1;
+  const step = looped ? 1 : index - current;
+  current = index;
 
   // Come in from the side you're heading towards
   if (step) {
@@ -44,8 +49,8 @@ function showSlide(moveFocus) {
     else a.removeAttribute('aria-current');
   });
 
-  setStep(prev, slides[current - 1]);
-  setStep(next, slides[current + 1]);
+  setStep(prev, neighbour(-1));
+  setStep(next, neighbour(1));
   counter.textContent = `${current + 1} / ${slides.length}`;
   countBtn.textContent = counter.textContent + ' ▾';
   countBtn.setAttribute('aria-label', `All pages. Page ${current + 1} of ${slides.length}: ${slide.dataset.label}`);
@@ -62,7 +67,7 @@ function showSlide(moveFocus) {
 }
 
 function go(step) {
-  const slide = slides[current + step];
+  const slide = neighbour(step);
   if (slide) location.hash = slide.id;
 }
 
@@ -114,7 +119,7 @@ deck.addEventListener('touchmove', e => {
     touch.swiping = true;
   }
   if (e.cancelable) e.preventDefault();
-  const hasNext = slides[current + (dx < 0 ? 1 : -1)];
+  const hasNext = neighbour(dx < 0 ? 1 : -1);
   touch.slide.style.transform = `translateX(${dx * (hasNext ? 0.8 : 0.15)}px)`;
 }, { passive: false });
 
@@ -123,7 +128,7 @@ deck.addEventListener('touchend', e => {
   const dx = e.changedTouches[0].clientX - touch.x;
   const speed = Math.abs(dx) / (e.timeStamp - touch.time); // px per ms
   const step = dx < 0 ? 1 : -1;
-  if (slides[current + step] && (Math.abs(dx) > 80 || (Math.abs(dx) > 30 && speed > 0.4))) {
+  if (neighbour(step) && (Math.abs(dx) > 80 || (Math.abs(dx) > 30 && speed > 0.4))) {
     const slide = touch.slide;
     go(step);
     window.addEventListener('hashchange', () => { slide.style.transform = ''; }, { once: true });
