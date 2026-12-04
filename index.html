@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=15" />
+  <link rel="stylesheet" href="css/style.css?v=19" />
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -29,6 +29,7 @@
   <header class="top">
     <a href="#hero" class="logo">Kuala<span>Rueda</span> 🫶</a>
     <p class="label" id="counter" aria-hidden="true"></p>
+    <button type="button" class="label counter-btn" id="counter-btn" aria-expanded="false" aria-controls="menu"></button> <!-- phones -->
   </header>
 
   <main id="deck">
@@ -201,7 +202,6 @@
     <div class="progress"><span id="progress"></span></div>
     <div class="dock-inner">
       <a href="#hero" class="btn step" id="prev" aria-label="Previous section">←<span> Back</span></a>
-      <button type="button" class="btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
       <div class="menu" id="menu">
         <a href="#hero">Welcome</a>
         <a href="#schedule">Schedule</a>
@@ -215,6 +215,6 @@
     </div>
   </nav>
 
-  <script src="js/main.js?v=6"></script>
+  <script src="js/main.js?v=8"></script>
 </body>
 </html>

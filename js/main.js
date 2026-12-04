@@ -2,17 +2,18 @@
 // Each section is a slide, addressed by its #hash so links and the back button work.
 const slides   = [...document.querySelectorAll('.slide')];
 const menu     = document.getElementById('menu');
-const menuBtn  = document.getElementById('menu-btn');
+const countBtn = document.getElementById('counter-btn'); // opens the page list on phones
 const prev     = document.getElementById('prev');
 const next     = document.getElementById('next');
 const counter  = document.getElementById('counter');
 const progress = document.getElementById('progress');
 let current = 0;
 
-function closeMenu() {
-  menu.classList.remove('open');
-  menuBtn.setAttribute('aria-expanded', 'false');
+function toggleMenu(open) {
+  menu.classList.toggle('open', open);
+  countBtn.setAttribute('aria-expanded', open);
 }
+const closeMenu = () => toggleMenu(false);
 
 function setStep(link, slide) {
   if (slide) {
@@ -46,7 +47,8 @@ function showSlide(moveFocus) {
   setStep(prev, slides[current - 1]);
   setStep(next, slides[current + 1]);
   counter.textContent = `${current + 1} / ${slides.length}`;
-  menuBtn.textContent = slide.dataset.label + ' ▴';
+  countBtn.textContent = counter.textContent + ' ▾';
+  countBtn.setAttribute('aria-label', `All pages. Page ${current + 1} of ${slides.length}: ${slide.dataset.label}`);
   progress.style.width = `${(current + 1) / slides.length * 100}%`;
   closeMenu();
 
@@ -67,13 +69,10 @@ function go(step) {
 window.addEventListener('hashchange', () => showSlide(true));
 showSlide(false);
 
-menuBtn.addEventListener('click', () => {
-  const open = menu.classList.toggle('open');
-  menuBtn.setAttribute('aria-expanded', open);
-});
+countBtn.addEventListener('click', () => toggleMenu(!menu.classList.contains('open')));
 menu.addEventListener('click', closeMenu);
 document.addEventListener('click', e => {
-  if (!e.target.closest('.dock')) closeMenu();
+  if (!e.target.closest('.dock, #counter-btn')) closeMenu();
 });
 
 document.addEventListener('keydown', e => {
