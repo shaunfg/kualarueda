@@ -159,24 +159,19 @@ window.addEventListener('wheel', e => {
 
 // ── WELCOME VIDEO ──
 // Plays silently on a loop while the welcome slide is showing, unless the visitor
-// pauses it or their device asks for reduced motion.
-const clip    = document.getElementById('clip');
-const clipBtn = document.getElementById('clip-btn');
+// taps it to pause or their device asks for reduced motion.
+const clip = document.getElementById('clip');
 let clipWanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function updateClip() {
   if (clipWanted && slides[current].contains(clip)) clip.play().catch(() => {}); // e.g. low power mode
   else clip.pause();
 }
-clip.addEventListener('play',  () => { clipBtn.textContent = 'Pause'; });
-clip.addEventListener('pause', () => { clipBtn.textContent = 'Play'; });
-clipBtn.addEventListener('click', () => {
+clip.addEventListener('click', () => {
   clipWanted = clip.paused;
   updateClip();
 });
 window.addEventListener('hashchange', updateClip);
-clipBtn.textContent = clip.paused ? 'Play' : 'Pause';
-clipBtn.hidden = false;
 updateClip();
 
 // ── TABS ──
