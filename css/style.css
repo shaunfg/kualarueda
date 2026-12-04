@@ -25,6 +25,7 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip; /* slides move sideways */
   padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom));
 }
 
@@ -88,7 +89,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   .js .slide.active > :nth-child(2) { animation-delay: 0.06s; }
   .js .slide.active > :nth-child(n+3) { animation-delay: 0.12s; }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rise { from { opacity: 0; transform: translate(var(--from-x, 0px), var(--from-y, 14px)); } }
 
 .card {
   background: var(--card);
@@ -126,6 +127,20 @@ main { flex: 1; display: flex; flex-direction: column; }
   align-items: center;
 }
 .photo { width: 100%; border-radius: var(--radius); }
+
+/* Welcome video: as tall as the slide allows, lined up with the right edge of the page */
+.welcome { grid-template-columns: 1fr auto; }
+.clip { position: relative; }
+.clip video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: max(320px, min(100svh - var(--dock-h) - 112px, 50vw, 640px));
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.clip .btn { position: absolute; right: 12px; bottom: 12px; min-height: 40px; padding: 6px 14px; font-size: 0.86rem; }
 .next-class {
   margin-top: 24px;
   padding-left: 14px;
@@ -258,6 +273,7 @@ html:not(.js) .step, html:not(.js) .progress { display: none; }
   .slide { padding-top: 8px; }
   .hero-grid, .venues, .guide, .teacher { grid-template-columns: 1fr; }
   .guide { gap: 20px; }
+  .clip video { width: 100%; height: auto; }
   .teacher { padding: 20px; gap: 20px; }
   .teacher img { max-width: 180px; }
   .step { min-width: 52px; padding-inline: 14px; }

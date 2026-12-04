@@ -4,3 +4,6 @@ Posters/
 .DS_Store
 .DS_Store
 Icon*
+# Original videos: too big for the site, and they carry GPS location
+*.MOV
+*.mov

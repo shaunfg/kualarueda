@@ -28,7 +28,14 @@ function setStep(link, slide) {
 function showSlide(moveFocus) {
   const target = location.hash && document.getElementById(location.hash.slice(1));
   const slide = (target && target.closest('.slide')) || slides[0];
-  current = slides.indexOf(slide);
+  const step = slides.indexOf(slide) - current;
+  current += step;
+
+  // Come in from the side you're heading towards
+  if (step) {
+    document.body.style.setProperty('--from-x', step > 0 ? '70px' : '-70px');
+    document.body.style.setProperty('--from-y', '0px');
+  }
 
   slides.forEach(s => s.classList.toggle('active', s === slide));
   menu.querySelectorAll('a').forEach(a => {
@@ -76,19 +83,101 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') go(-1);
 });
 
-// Swipe left / right on touch screens
-let touch = null;
+// ── SWIPING ──
+// Touch: the slide follows the finger, then changes or springs back on release.
 const deck = document.getElementById('deck');
+let touch = null;
+
+const zoomedIn = () => window.visualViewport && window.visualViewport.scale > 1.05;
+
+function releaseSlide(slide) {
+  slide.style.transition = 'transform 0.25s ease';
+  slide.style.transform = '';
+  setTimeout(() => { slide.style.transition = ''; }, 250);
+}
+
 deck.addEventListener('touchstart', e => {
-  touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
-}, { passive: true });
-deck.addEventListener('touchend', e => {
-  if (!touch) return;
-  const dx = e.changedTouches[0].clientX - touch.x;
-  const dy = e.changedTouches[0].clientY - touch.y;
-  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1);
+  if (touch && touch.swiping) releaseSlide(touch.slide);
   touch = null;
+  const t = e.touches[0];
+  // Leave pinching, panning around a zoomed image and the browser's own edge swipe alone
+  if (e.touches.length > 1 || zoomedIn() || t.clientX < 24 || t.clientX > innerWidth - 24) return;
+  touch = { x: t.clientX, y: t.clientY, time: e.timeStamp, slide: slides[current], swiping: false };
 }, { passive: true });
+
+deck.addEventListener('touchmove', e => {
+  if (!touch) return;
+  const dx = e.touches[0].clientX - touch.x;
+  const dy = e.touches[0].clientY - touch.y;
+  if (!touch.swiping) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (Math.abs(dx) <= Math.abs(dy)) { touch = null; return; } // scrolling up or down
+    touch.swiping = true;
+  }
+  if (e.cancelable) e.preventDefault();
+  const hasNext = slides[current + (dx < 0 ? 1 : -1)];
+  touch.slide.style.transform = `translateX(${dx * (hasNext ? 0.8 : 0.15)}px)`;
+}, { passive: false });
+
+deck.addEventListener('touchend', e => {
+  if (!touch || !touch.swiping) { touch = null; return; }
+  const dx = e.changedTouches[0].clientX - touch.x;
+  const speed = Math.abs(dx) / (e.timeStamp - touch.time); // px per ms
+  const step = dx < 0 ? 1 : -1;
+  if (slides[current + step] && (Math.abs(dx) > 80 || (Math.abs(dx) > 30 && speed > 0.4))) {
+    const slide = touch.slide;
+    go(step);
+    window.addEventListener('hashchange', () => { slide.style.transform = ''; }, { once: true });
+  } else {
+    releaseSlide(touch.slide);
+  }
+  touch = null;
+});
+
+deck.addEventListener('touchcancel', () => {
+  if (touch && touch.swiping) releaseSlide(touch.slide);
+  touch = null;
+});
+
+// Trackpad: one two-finger sideways swipe moves one slide. The glide that follows a
+// swipe is ignored until it stops.
+let wheelSum = 0, wheelDone = false, wheelTimer;
+window.addEventListener('wheel', e => {
+  if (e.ctrlKey || zoomedIn()) return; // pinch zoom
+  const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+  if (!sideways && !wheelDone) { wheelSum = 0; return; }
+  if (sideways) e.preventDefault(); // otherwise the browser goes back a page
+  clearTimeout(wheelTimer);
+  wheelTimer = setTimeout(() => { wheelSum = 0; wheelDone = false; }, 120);
+  if (wheelDone) return;
+  wheelSum += e.deltaX;
+  if (Math.abs(wheelSum) > 60) {
+    wheelDone = true;
+    go(wheelSum > 0 ? 1 : -1);
+  }
+}, { passive: false });
+
+// ── WELCOME VIDEO ──
+// Plays silently on a loop while the welcome slide is showing, unless the visitor
+// pauses it or their device asks for reduced motion.
+const clip    = document.getElementById('clip');
+const clipBtn = document.getElementById('clip-btn');
+let clipWanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function updateClip() {
+  if (clipWanted && slides[current].contains(clip)) clip.play().catch(() => {}); // e.g. low power mode
+  else clip.pause();
+}
+clip.addEventListener('play',  () => { clipBtn.textContent = 'Pause'; });
+clip.addEventListener('pause', () => { clipBtn.textContent = 'Play'; });
+clipBtn.addEventListener('click', () => {
+  clipWanted = clip.paused;
+  updateClip();
+});
+window.addEventListener('hashchange', updateClip);
+clipBtn.textContent = clip.paused ? 'Play' : 'Pause';
+clipBtn.hidden = false;
+updateClip();
 
 // ── TABS ──
 document.querySelectorAll('[data-tabs]').forEach(group => {

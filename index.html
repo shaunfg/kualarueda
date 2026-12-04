@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=11" />
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -34,19 +34,22 @@
   <main id="deck">
     <!-- ── WELCOME ── -->
     <section class="slide active" id="hero" data-label="Welcome">
-      <div class="hero-grid">
+      <div class="hero-grid welcome">
         <div>
           <h1>Cuban Salsa Classes <em>in KL.</em></h1>
           <p class="lead">Community classes in KL! Weekly classes for all levels. Spreading the joy of Cuban music and dance!</p>
           <p class="next-class" id="next-class" hidden></p>
           <div class="actions">
-            <a href="#schedule" class="btn btn-primary">View schedule</a>
-            <a href="/register" class="btn">Register</a>
+            <a href="#schedule" class="btn">View schedule</a>
+            <a href="/register" class="btn btn-primary">Register</a>
           </div>
           <!-- Announcement: swap the link and text for whatever is newest -->
           <p class="announce"><strong>New!</strong> <a href="https://www.youtube.com/watch?v=kcR42wd1Gww" target="_blank" rel="noopener">L3 Performance! Watch here 🎥</a></p>
         </div>
-        <img src="assets/IMG_4123.jpeg" width="1600" height="1200" alt="The Kuala Rueda class dancing in a circle" class="photo" />
+        <div class="clip">
+          <video id="clip" src="assets/welcome.mp4" poster="assets/welcome.jpg" width="720" height="900" autoplay muted loop playsinline aria-label="Couples dancing Cuban salsa at a Kuala Rueda class"></video>
+          <button type="button" class="btn" id="clip-btn" hidden>Pause</button>
+        </div>
       </div>
     </section>
 
@@ -177,8 +180,8 @@
           <h2>Wanna join the classes? <em>Sign up here!</em></h2>
           <p class="lead">Schedule updates and announcements go out on WhatsApp. Class clips and group photos on Instagram.</p>
           <div class="actions">
-            <a href="/register" class="btn btn-primary">Register here</a>
-            <a href="https://www.instagram.com/kualarueda" target="_blank" rel="noopener" class="btn">@KualaRueda</a>
+            <a href="/register" class="btn btn-primary">Register</a>
+            <a href="https://www.instagram.com/kualarueda" target="_blank" rel="noopener" class="btn">Insta: @kualarueda</a>
           </div>
           <details class="bonus" id="media">
             <summary>Secret Bonus Content 👀</summary>
@@ -213,6 +216,6 @@
     </div>
   </nav>
 
-  <script src="js/main.js?v=3"></script>
+  <script src="js/main.js?v=5"></script>
 </body>
 </html>
