@@ -166,12 +166,13 @@ main { flex: 1; display: flex; flex-direction: column; }
 /* ── LOCATION ── */
 .venues { display: grid; grid-template-columns: 1.7fr 1fr; gap: 20px; margin-top: 28px; }
 .venue-main { grid-row: span 2; }
-.map { width: 100%; height: 200px; border: 0; border-radius: 6px; background: var(--line); margin-bottom: 6px; }
+.map { width: 100%; flex: 1 0 220px; border: 0; border-radius: 6px; background: var(--line); margin-bottom: 6px; }
 .venue { padding: 26px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .venue .label { color: var(--accent); }
 .venue h3 { font-size: 1.3rem; }
 .venue ul { flex: 1; margin-block: 6px 12px; font-size: 0.95rem; }
 .venue li + li { margin-top: 6px; }
+.venue-main ul { flex: none; margin-bottom: 0; } /* the map takes the spare height */
 
 /* ── TABS (teachers) ── */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
